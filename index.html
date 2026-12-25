@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy Christmas Wish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-espresso: #331f16;
+      --card: #fbf6ee;
+      --espresso: #3b271d;
+      --cocoa: #6f4e37;
+      --pine: #2d4c3b;
+      --sage: #6c8b74;
+      --cream: #e8dcc9;
+      --border: #cbb79c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--espresso);
+      background-color: var(--bg-espresso);
+      background-image:
+        linear-gradient(rgba(51, 31, 22, 0.55), rgba(51, 31, 22, 0.72)),
+        var(--theme-bg, radial-gradient(circle at 20% 20%, #4b3124, #261610));
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      display: grid;
+      place-items: center;
+      padding: 20px 14px;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: clamp(20px, 4.5vw, 38px);
+      box-shadow: 0 24px 60px rgba(18, 9, 5, 0.45);
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .steps { display: flex; gap: 6px; align-items: center; }
+
+    .dot {
+      width: 26px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 40px;
+      background: var(--pine);
+      border-color: var(--pine);
+    }
+
+    .audio-btn {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--espresso);
+      cursor: pointer;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pine);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    h1, h2 {
+      font-family: "Fraunces", Georgia, serif;
+      margin: 12px 0 8px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(1.85rem, 4.8vw, 2.4rem); }
+    h2 { font-size: clamp(1.45rem, 3.8vw, 1.85rem); }
+
+    p { margin: 0 0 14px; color: var(--cocoa); line-height: 1.65; }
+
+    .field { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; }
+
+    input[type="text"] {
+      font: inherit;
+      font-size: 1rem;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      color: var(--espresso);
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--pine); }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--pine);
+      background: var(--pine);
+      color: var(--card);
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: var(--cream); color: var(--espresso); border-color: var(--border); }
+
+    .puzzle-wrap {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .puzzle-grid {
+      width: 270px;
+      height: 270px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--cream);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+    }
+
+    .tile {
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      background-size: 258px 258px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tile.selected { border-color: var(--pine); transform: scale(0.96); }
+
+    .ref-thumb {
+      width: 112px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      background: var(--cream);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--cocoa);
+    }
+
+    .ref-thumb img { width: 100%; height: 112px; object-fit: cover; display: block; }
+
+    .cookie-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+
+    .cookie-btn {
+      font-size: 1.35rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      cursor: pointer;
+    }
+
+    .cookie-btn.collected {
+      background: rgba(108, 139, 116, 0.25);
+      border-color: var(--pine);
+      opacity: 0.7;
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--pine);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      max-width: 540px;
+      height: 320px;
+      display: block;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, #2b3a4a 0%, #e8dcc9 100%);
+      touch-action: none;
+    }
+
+    .letter {
+      background: #fffcf7;
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 14px 0 18px;
+    }
+
+    .letter p { color: var(--espresso); font-size: 1rem; }
+    .status { min-height: 20px; font-size: 0.88rem; color: var(--pine); font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="my-song.mp3" loop></audio>
+
+  <main class="frame">
+    <div class="topbar">
+      <div class="steps" aria-label="Progress">
+        <span class="dot active" id="dot-1"></span>
+        <span class="dot" id="dot-2"></span>
+        <span class="dot" id="dot-3"></span>
+        <span class="dot" id="dot-4"></span>
+      </div>
+      <button class="audio-btn" id="musicToggle" type="button">Play Song</button>
+    </div>
+
+    <section class="page active" id="page-1">
+      <span class="tag">Page 1 • Q&amp;A</span>
+      <h1>Before we begin, what's your name?</h1>
+      <p>Write your name to unlock your cozy Christmas scrapbook and mini-games.</p>
+      <form id="nameForm" class="field">
+        <label for="friendName"><strong>Your name</strong></label>
+        <input id="friendName" type="text" placeholder="e.g. Maya" required autocomplete="off" />
+        <button class="btn" type="submit">Enter Page 2</button>
+      </form>
+    </section>
+
+    <section class="page" id="page-2">
+      <span class="tag">Page 2 • Puzzle &amp; Cookies</span>
+      <h2>Put the Snowman Together</h2>
+      <p>Tap two tiles to swap them into place, then collect all 5 cookies.</p>
+      <div class="puzzle-wrap">
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+        <div class="ref-thumb">
+          <img id="refImg" src="1000085820.jpg" alt="Favorite snowman reference" />
+          <div style="padding:4px;">Reference</div>
+        </div>
+      </div>
+      <div class="cookie-bar" id="cookieBar"></div>
+      <div class="status" id="page2Status">Cookies: 0 / 5 • Puzzle: tap tiles to swap</div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="solvePuzzleBtn" type="button">Snap Tiles (Helper)</button>
+        <button class="btn" id="toPage3Btn" type="button" disabled>Enter Page 3</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-3">
+      <span class="tag">Page 3 • Gift Run</span>
+      <h2>Stay safe from rocks!</h2>
+      <p>Move your basket (mouse, touch, or ← / →) and catch <strong>5 gift boxes</strong>. Rocks reset your count.</p>
+      <div class="game-hud">
+        <span id="giftCount">Gifts: 0 / 5</span>
+        <span id="rockWarning">Stay safe from rocks!</span>
+      </div>
+      <canvas id="gameCanvas" width="540" height="320"></canvas>
+      <button class="btn" id="toPage4Btn" type="button" disabled>Open Your Letter</button>
+    </section>
+
+    <section class="page" id="page-4">
+      <span class="tag">Page 4 • Christmas Letter</span>
+      <h2>Merry Christmas</h2>
+      <div class="letter">
+        <p id="letterGreeting"><strong>Dear Friend,</strong></p>
+        <p>
+          Thank you for being with me through every laugh, late talk, and season. Having you in my
+          corner is one of my favorite gifts.
+        </p>
+        <p>
+          I hope we stay like this forever—sharing warm memories, cozy nights, and always cheering
+          each other on.
+        </p>
+        <p style="margin-bottom:0;">With warmth,<br /><strong>Your Friend</strong></p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="replayBtn" type="button">Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const THEME_BG_IMAGE = "1000085825.jpg";
+    const SNOWMAN_PUZZLE_IMAGE = "1000085820.jpg";
+    const TREE_BG_IMAGE = "1000085822.jpg";
+
+    document.body.style.setProperty("--theme-bg", `url("${THEME_BG_IMAGE}")`);
+    document.getElementById("refImg").src = SNOWMAN_PUZZLE_IMAGE;
+
+    const bgMusic = document.getElementById("bgMusic");
+    const musicToggle = document.getElementById("musicToggle");
+    let musicPlaying = false;
+
+    async function toggleMusic() {
+      try {
+        if (!musicPlaying) {
+          await bgMusic.play();
+          musicPlaying = true;
+          musicToggle.textContent = "Pause Song";
+        } else {
+          bgMusic.pause();
+          musicPlaying = false;
+          musicToggle.textContent = "Play Song";
+        }
+      } catch {
+        musicToggle.textContent = "Check song path";
+      }
+    }
+    musicToggle.addEventListener("click", toggleMusic);
+
+    let friendNameValue = "Friend";
+    const pages = [1, 2, 3, 4].map((n) => document.getElementById(`page-${n}`));
+    const dots = [1, 2, 3, 4].map((n) => document.getElementById(`dot-${n}`));
+
+    function goToPage(num) {
+      pages.forEach((p, i) => p.classList.toggle("active", i === num - 1));
+      dots.forEach((d, i) => d.classList.toggle("active", i === num - 1));
+      if (num === 3) startGiftGame();
+      if (num === 4) {
+        document.getElementById("letterGreeting").innerHTML = `<strong>Dear ${escapeHtml(friendNameValue)},</strong>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    document.getElementById("nameForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      friendNameValue = document.getElementById("friendName").value.trim() || "Friend";
+      if (!musicPlaying && bgMusic.getAttribute("src") !== "my-song.mp3") toggleMusic();
+      goToPage(2);
+    });
+
+    const puzzleGrid = document.getElementById("puzzleGrid");
+    let tiles = [2, 1, 0, 4, 3, 5, 6, 8, 7];
+    let selectedTile = null;
+    let cookiesCollected = 0;
+
+    function isPuzzleSolved() { return tiles.every((v, i) => v === i); }
+
+    function updatePage2Gate() {
+      const solved = isPuzzleSolved();
+      document.getElementById("page2Status").textContent =
+        `Cookies: ${cookiesCollected} / 5 • Puzzle: ${solved ? "Solved!" : "Tap tiles to swap"}`;
+      document.getElementById("toPage3Btn").disabled = !(solved && cookiesCollected >= 5);
+    }
+
+    function renderPuzzle() {
+      puzzleGrid.innerHTML = "";
+      tiles.forEach((pieceIndex, slotIndex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile" + (selectedTile === slotIndex ? " selected" : "");
+        const col = pieceIndex % 3;
+        const row = Math.floor(pieceIndex / 3);
+        btn.style.backgroundImage = `url("${SNOWMAN_PUZZLE_IMAGE}")`;
+        btn.style.backgroundPosition = `${-col * 86}px ${-row * 86}px`;
+        btn.addEventListener("click", () => {
+          if (selectedTile === null) selectedTile = slotIndex;
+          else if (selectedTile === slotIndex) selectedTile = null;
+          else {
+            [tiles[selectedTile], tiles[slotIndex]] = [tiles[slotIndex], tiles[selectedTile]];
+            selectedTile = null;
+          }
+          renderPuzzle();
+          updatePage2Gate();
+        });
+        puzzleGrid.appendChild(btn);
+      });
+    }
+
+    const cookieBar = document.getElementById("cookieBar");
+    for (let i = 0; i < 5; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cookie-btn";
+      b.textContent = "🍪";
+      b.addEventListener("click", () => {
+        if (b.classList.contains("collected")) return;
+        b.classList.add("collected");
+        cookiesCollected += 1;
+        updatePage2Gate();
+      });
+      cookieBar.appendChild(b);
+    }
+
+    document.getElementById("solvePuzzleBtn").addEventListener("click", () => {
+      tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      selectedTile = null;
+      renderPuzzle();
+      updatePage2Gate();
+    });
+
+    document.getElementById("toPage3Btn").addEventListener("click", () => goToPage(3));
+    renderPuzzle();
+    updatePage2Gate();
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const treeBg = new Image();
+    treeBg.src = TREE_BG_IMAGE;
+
+    let gameLoopId = null;
+    let gifts = 0;
+    let basketX = canvas.width / 2 - 42;
+    let items = [];
+    let gameWon = false;
+    let keys = {};
+
+    function startGiftGame() {
+      cancelAnimationFrame(gameLoopId);
+      gifts = 0; gameWon = false; items = [];
+      document.getElementById("giftCount").textContent = "Gifts: 0 / 5";
+      document.getElementById("rockWarning").textContent = "Stay safe from rocks!";
+      document.getElementById("toPage4Btn").disabled = true;
+
+      let tick = 0;
+      function loop() {
+        tick += 1;
+        if (keys["ArrowLeft"]) basketX -= 6;
+        if (keys["ArrowRight"]) basketX += 6;
+        basketX = Math.max(0, Math.min(canvas.width - 84, basketX));
+
+        if (tick % 42 === 0 && !gameWon) {
+          const isRock = Math.random() < 0.36;
+          items.push({
+            x: 24 + Math.random() * (canvas.width - 48),
+            y: -20,
+            vy: 2.2 + Math.random() * 1.4,
+            type: isRock ? "rock" : "gift"
+          });
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (treeBg.complete && treeBg.naturalWidth) {
+          ctx.globalAlpha = 0.25;
+          ctx.drawImage(treeBg, 0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.fillStyle = "#6f4e37";
+        ctx.fillRect(basketX, canvas.height - 32, 84, 22);
+        ctx.fillStyle = "#2d4c3b";
+        ctx.fillRect(basketX - 4, canvas.height - 36, 92, 6);
+
+        items = items.filter((it) => {
+          it.y += it.vy;
+          ctx.font = "26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(it.type === "gift" ? "🎁" : "🪨", it.x, it.y);
+
+          const caught =
+            it.y >= canvas.height - 40 &&
+            it.y <= canvas.height - 8 &&
+            it.x >= basketX - 10 &&
+            it.x <= basketX + 94;
+
+          if (caught && !gameWon) {
+            if (it.type === "gift") {
+              gifts += 1;
+              document.getElementById("giftCount").textContent = `Gifts: ${gifts} / 5`;
+              if (gifts >= 5) {
+                gameWon = true;
+                document.getElementById("rockWarning").textContent = "All 5 gifts collected!";
+                document.getElementById("toPage4Btn").disabled = false;
+              }
+            } else {
+              gifts = 0;
+              document.getElementById("giftCount").textContent = "Gifts: 0 / 5";
+              document.getElementById("rockWarning").textContent = "Ouch—a rock! Stay safe from rocks!";
+            }
+            return false;
+          }
+          return it.y < canvas.height + 30;
+        });
+
+        gameLoopId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      basketX = Math.max(0, Math.min(canvas.width - 84, x - 42));
+    });
+    window.addEventListener("keydown", (e) => { keys[e.key] = true; });
+    window.addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+    document.getElementById("toPage4Btn").addEventListener("click", () => {
+      cancelAnimationFrame(gameLoopId);
+      goToPage(4);
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      cookiesCollected = 0;
+      document.querySelectorAll(".cookie-btn").forEach((b) => b.classList.remove("collected"));
+      tiles = [2, 1, 0, 4, 3, 5, 6, 8, 7];
+      selectedTile = null;
+      renderPuzzle();
+      updatePage2Gate();
+      goToPage(1);
+    });
+  </script>
+</body>
+</html>
